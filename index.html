@@ -2130,11 +2130,29 @@ var Jg=document.querySelector("[data-generated-space-root]");if(!Jg)throw Error(
         }, 50);
       } catch (e) {}
     }
+    /* 判案結果面板／收工結算出嗰陣，枱面快捷道具要收埋——佢哋固定喺底部，會遮住「收起文件」／「瞓覺 · 去下一日」掣（Anders 2026-12-03 實玩發現）。 */
+    function resultOrSettlementActive() {
+      try {
+        var btns = document.querySelectorAll('button');
+        for (var j = 0; j < btns.length; j++) {
+          if (btns[j].offsetParent === null) continue;
+          var bt = btns[j].innerText || '';
+          if (bt.indexOf(__gskgT("收起文件 →","Put the document away →")) !== -1 || bt.indexOf(__gskgT("收工結算 →","End-of-day settlement →")) !== -1 || bt.indexOf(__gskgT("瞓覺 · 去下一日 →","Sleep · Go to the next day →")) !== -1) return true;
+        }
+        var grids = [...rootEl().querySelectorAll('div')].filter(function (e) {
+          return e.offsetParent !== null && e.className && typeof e.className === 'string'
+            && e.className.indexOf('grid-cols-4') !== -1
+            && e.innerText && e.innerText.indexOf(__gskgT("批啱","Right call")) !== -1 && e.innerText.indexOf(__gskgT("批錯","Wrong call")) !== -1;
+        });
+        if (grids.length) return true;
+      } catch (e) {}
+      return false;
+    }
     function ensureQuickTools() {
       try {
         var dp = dayAndPos();
         var inPause = [...document.querySelectorAll('button')].some(function (e) { return e.offsetParent !== null && (e.textContent || '').indexOf(__gskgT("退回主介面","Back to the main menu")) !== -1; });
-        var blocked = inPause || tutActive || document.getElementById('gskg-modal') || document.getElementById('gskg-call') || document.querySelector('[role="dialog"][aria-modal="true"]');
+        var blocked = inPause || tutActive || resultOrSettlementActive() || document.getElementById('gskg-modal') || document.getElementById('gskg-call') || document.querySelector('[role="dialog"][aria-modal="true"]');
         var inDialogue = dialogueActive() || docZoomed();
         trackDialogueForDot(dp);
         var cluster = ensureToolCluster();
