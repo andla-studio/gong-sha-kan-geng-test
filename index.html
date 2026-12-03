@@ -2168,7 +2168,8 @@ var Jg=document.querySelector("[data-generated-space-root]");if(!Jg)throw Error(
           setToolLabel(rec, __gskgT("錄音筆","Voice recorder")); setDot(rec, toolDots.recNew === (dp.day + '|' + dp.pos));
         }
         var notes = document.getElementById('gskg-notes');
-        var showNotes = !blocked && !inDialogue && ownsItem('記事簿');
+        /* Anders 2026-12-03 20:35：三件道具只喺幫客人檢查緊嗰陣先一齊出——記事簿同錄音筆／對講機一樣，要有客喺枱面（dp.pos）先出；報紙、閒置枱面、結局等冇客嗰陣唔出。之前記事簿唔使 dp.pos，所以得佢一個喺報紙／閒置／結局漏出嚟。 */
+        var showNotes = !blocked && !inDialogue && ownsItem('記事簿') && !!dp.pos;
         if (!showNotes) { if (notes && notes.parentNode) notes.parentNode.removeChild(notes); }
         else {
           if (!notes) {
